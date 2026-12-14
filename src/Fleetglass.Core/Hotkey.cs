@@ -10,6 +10,14 @@ public enum KeyModifiers { None = 0, Ctrl = 1, Alt = 2, Shift = 4, Win = 8 }
 /// </summary>
 public sealed record Hotkey(KeyModifiers Modifiers, string Key, string? Prefix = null)
 {
+    /// <summary>AutoHotkey notation, the format the settings window edits ("^!1", "XButton1 &amp; 1").</summary>
+    public string ToAhkString()
+    {
+        var sym = (Modifiers.HasFlag(KeyModifiers.Ctrl) ? "^" : "") + (Modifiers.HasFlag(KeyModifiers.Alt) ? "!" : "")
+            + (Modifiers.HasFlag(KeyModifiers.Shift) ? "+" : "") + (Modifiers.HasFlag(KeyModifiers.Win) ? "#" : "");
+        return Prefix is null ? sym + Key : $"{sym}{Prefix} & {Key}";
+    }
+
     public override string ToString()
     {
         var parts = new List<string>();

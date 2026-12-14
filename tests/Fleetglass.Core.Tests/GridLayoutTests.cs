@@ -44,4 +44,15 @@ public class GridLayoutTests
         Assert.Equal("c", GridLayout.Cycle(order, "other", false, running));
         Assert.Null(GridLayout.Cycle(order, "a", true, _ => false));
     }
+
+    [Fact]
+    public void SnapsCornerToNearbyCorner()
+    {
+        var other = new Rect(100, 100, 200, 100);
+        // moving's top-left is 5 px away from other's top-right corner (300,100)
+        Assert.Equal(new Rect(300, 100, 50, 50), GridLayout.Snap(new Rect(304, 103, 50, 50), [other], 10));
+        // bottom-right corner of moving near other's top-left
+        Assert.Equal(new Rect(50, 50, 50, 50), GridLayout.Snap(new Rect(48, 52, 50, 50), [other], 10));
+        Assert.Null(GridLayout.Snap(new Rect(500, 500, 50, 50), [other], 10));
+    }
 }

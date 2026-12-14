@@ -66,5 +66,26 @@ public static class GridLayout
         return null;
     }
 
+    /// <summary>
+    /// Snap <paramref name="moving"/> so one of its corners lands on a corner of another thumbnail within
+    /// <paramref name="range"/> pixels. Null when nothing is in range. Like EVE-X-Preview, the last match wins.
+    /// </summary>
+    public static Rect? Snap(Rect moving, IEnumerable<Rect> others, int range)
+    {
+        Rect? result = null;
+        foreach (var o in others)
+            foreach (var (cx, cy, right, bottom) in Corners(moving))
+                foreach (var (nx, ny, _, _) in Corners(o))
+                    if (Math.Sqrt(Math.Pow(cx - nx, 2) + Math.Pow(cy - ny, 2)) <= range)
+                        result = moving with { X = nx - (right ? moving.Width : 0), Y = ny - (bottom ? moving.Height : 0) };
+        return result;
+
+        static IEnumerable<(int X, int Y, bool Right, bool Bottom)> Corners(Rect r) =>
+        [
+            (r.X, r.Y, false, false), (r.X + r.Width, r.Y, true, false),
+            (r.X, r.Y + r.Height, false, true), (r.X + r.Width, r.Y + r.Height, true, true),
+        ];
+    }
+
     static int Mod(int a, int n) => (a % n + n) % n;
 }

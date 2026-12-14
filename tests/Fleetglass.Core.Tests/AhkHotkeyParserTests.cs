@@ -35,6 +35,14 @@ public class AhkHotkeyParserTests
         Assert.NotNull(error);
     }
 
+    [Theory]
+    [InlineData("^!P")]
+    [InlineData("^XButton1 & 1")]
+    [InlineData("XButton2")]
+    [InlineData("+#Numpad1")]
+    public void AhkStringRoundTrips(string text) =>
+        Assert.Equal(text, AhkHotkeyParser.Parse(text, out _)!.ToAhkString());
+
     [Fact]
     public void DisplayString() =>
         Assert.Equal("Ctrl+XButton1+1", new Hotkey(KeyModifiers.Ctrl, "1", "XButton1").ToString());
