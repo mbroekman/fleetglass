@@ -19,9 +19,12 @@ public sealed class SettingsStore(string directory)
     public string FilePath => Path.Combine(Directory, "settings.json");
     public string BackupDirectory => Path.Combine(Directory, "backups");
 
-    /// <summary>%LOCALAPPDATA%\Fleetglass on Windows, ~/Library/Application Support/Fleetglass on macOS.</summary>
+    /// <summary>
+    /// %APPDATA%\Fleetglass on Windows, ~/Library/Application Support/Fleetglass on macOS. Not %LOCALAPPDATA%: the
+    /// installer owns %LOCALAPPDATA%\Fleetglass and removes it on uninstall.
+    /// </summary>
     public static SettingsStore Default() =>
-        new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Fleetglass"));
+        new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Fleetglass"));
 
     public bool Exists => File.Exists(FilePath);
 

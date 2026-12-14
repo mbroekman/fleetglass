@@ -12,6 +12,7 @@ namespace Fleetglass.App;
 public sealed class App : Application
 {
     FleetController? _fleet;
+    Updater? _updater;
     TrayIcon? _tray;
     SettingsWindow? _settingsWindow;
     IClassicDesktopStyleApplicationLifetime? _desktop;
@@ -46,6 +47,7 @@ public sealed class App : Application
 
         _fleet = new FleetController(store, settings);
         _fleet.StateChanged += BuildTray;
+        _updater = new Updater(_fleet);
         BuildTray();
         if (_desktop is not null) _desktop.ShutdownRequested += (_, _) => _fleet.Dispose();
         if (_importReport is not null) OpenSettings();
@@ -140,6 +142,7 @@ public sealed class App : Application
         menu.Add(new NativeMenuItemSeparator());
         menu.Add(Item("Close all EVE clients…", ConfirmCloseAll));
         menu.Add(new NativeMenuItemSeparator());
+        menu.Add(Item("Check for updates", () => _ = _updater?.CheckAsync(manual: true)));
         menu.Add(Item("Exit", () => _desktop?.Shutdown()));
 
         if (_tray is null)
@@ -150,7 +153,7 @@ public sealed class App : Application
             TrayIcon.SetIcons(this, [_tray]);
         }
         _tray.Menu = menu;
-        _tray.ToolTipText = $"Fleetglass\nProfile: {_fleet.Settings.Global.LastUsedProfile}{(_fleet.Suspended ? "\nHotkeys paused" : "")}";
+        _tray.ToolTipText = $"Fleetglass {Updater.CurrentVersion}\nProfile: {_fleet.Settings.Global.LastUsedProfile}{(_fleet.Suspended ? "\nHotkeys paused" : "")}";
     }
 
     static NativeMenuItem Item(string header, Action action) => new(header) { Command = new Cmd(action) };
@@ -168,7 +171,7 @@ public sealed class App : Application
     {
         if (_fleet is null) return;
         if (_settingsWindow is { } open) { open.Activate(); return; }
-        _settingsWindow = new SettingsWindow(_fleet, _importReport);
+        _settingsWindow = new SettingsWindow(_fleet, _importReport, () => _ = _updater?.CheckAsync(manual: true));
         _importReport = null;
         _settingsWindow.Closed += (_, _) => { _settingsWindow = null; _fleet.SettingsWindowHandle = 0; BuildTray(); };
         _settingsWindow.Opened += (_, _) => _fleet.SettingsWindowHandle = _settingsWindow?.TryGetPlatformHandle()?.Handle ?? 0;

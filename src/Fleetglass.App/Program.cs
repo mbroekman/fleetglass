@@ -7,6 +7,8 @@ static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        // Must run first: handles the installer/updater hooks and exits when Velopack calls us for those.
+        Velopack.VelopackApp.Build().Run();
         using var single = new Mutex(true, @"Local\Fleetglass.SingleInstance", out var first);
         if (!first) return;
 

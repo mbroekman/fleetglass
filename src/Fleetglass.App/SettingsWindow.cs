@@ -16,6 +16,7 @@ namespace Fleetglass.App;
 public sealed class SettingsWindow : Window
 {
     readonly FleetController _fleet;
+    readonly Action _checkForUpdates;
     string? _report;
     int _tab;
 
@@ -23,9 +24,10 @@ public sealed class SettingsWindow : Window
     GlobalSettings G => S.Global;
     Profile P => S.ActiveProfile;
 
-    public SettingsWindow(FleetController fleet, string? report)
+    public SettingsWindow(FleetController fleet, string? report, Action checkForUpdates)
     {
         _fleet = fleet;
+        _checkForUpdates = checkForUpdates;
         _report = report;
         Title = "Fleetglass - Settings";
         Width = 820;
@@ -103,6 +105,9 @@ public sealed class SettingsWindow : Window
         p.Children.Add(Header("Updates"));
         p.Children.Add(Row("Check for updates automatically", Check(G.Updates.CheckAutomatically, v => G.Updates.CheckAutomatically = v)));
         p.Children.Add(Row("Include beta versions", Check(G.Updates.IncludePrereleases, v => G.Updates.IncludePrereleases = v)));
+        var check = new Button { Content = "Check now" };
+        check.Click += (_, _) => _checkForUpdates();
+        p.Children.Add(Row($"Version {Updater.CurrentVersion}", check));
 
         p.Children.Add(Header("Maintenance"));
         var import = new Button { Content = "Import EVE-X-Preview settings…" };

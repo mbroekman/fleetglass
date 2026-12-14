@@ -1,0 +1,45 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      VPK_VERSION: 1.2.161 # keep equal to the Velopack package version in Directory.Packages.props
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Version from tag
+        id: v
+        shell: pwsh
+        run: |
+          $v = '${{ github.ref_name }}'.TrimStart('v')
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "pre=$(if ($v.Contains('-')) { '--pre' } else { '' })" >> $env:GITHUB_OUTPUT
+
+      - run: dotnet test -c Release
+
+      - name: Publish
+        run: dotnet publish src/Fleetglass.App -c Release -r win-x64 --self-contained -p:Version=${{ steps.v.outputs.version }} -o publish
+
+      - name: Pack and upload with Velopack
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          dotnet tool install -g vpk --version $env:VPK_VERSION
+          $repo = 'https://github.com/${{ github.repository }}'
+          # previous release, so vpk can build a delta package (fails harmlessly for the first release)
+          vpk download github --repoUrl $repo --token $env:GH_TOKEN ${{ steps.v.outputs.pre }}
+          vpk pack -u Fleetglass -v ${{ steps.v.outputs.version }} -p publish -e Fleetglass.exe -i src/Fleetglass.App/Assets/fleetglass.ico --packTitle Fleetglass --packAuthors "Machiel Broekman"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          vpk upload github --repoUrl $repo --token $env:GH_TOKEN --publish --tag ${{ github.ref_name }} --releaseName "Fleetglass ${{ steps.v.outputs.version }}" ${{ steps.v.outputs.pre }}
