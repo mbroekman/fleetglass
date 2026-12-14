@@ -57,6 +57,14 @@ public sealed class App : Application
     /// <summary>No settings yet: take over EVE-X-Preview's settings if we can find them.</summary>
     FleetglassSettings FirstStart(SettingsStore store)
     {
+        // pre-release builds kept settings in %LOCALAPPDATA%\Fleetglass; the installer owns that folder now
+        var old = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Fleetglass", "settings.json");
+        if (File.Exists(old))
+        {
+            Directory.CreateDirectory(store.Directory);
+            File.Copy(old, store.FilePath);
+            return store.Load();
+        }
         var path = FindEveXPreviewSettings();
         if (path is null)
         {
