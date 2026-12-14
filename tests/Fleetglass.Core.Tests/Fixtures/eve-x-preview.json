@@ -1,0 +1,66 @@
+{
+    "global_Settings": {
+        "Global_Hotkeys": 0,
+        "LastUsedProfile": "Eve",
+        "Minimize_Delay": 100,
+        "Performance_Log": 0,
+        "Suspend_Hotkeys_Hotkey": "^!p",
+        "ThumbnailBackgroundColor": "#57504E",
+        "ThumbnailMinimumSize": { "height": 50, "width": 50 },
+        "ThumbnailSnap": 1,
+        "ThumbnailSnap_Distance": "10",
+        "ThumbnailStartLocation": { "height": 140, "width": 250, "x": 20, "y": 20 }
+    },
+    "_Profiles": {
+        "Default": {
+            "Client Possitions": {},
+            "Client Settings": { "AlwaysMaximize": 0, "Dont_Minimize_Clients": ["Example Name1", "Example Name2"], "MinimizeInactiveClients": 0, "TrackClientPossitions": 0 },
+            "Custom Colors": { "cColorActive": "0", "cColors": { "Bordercolor": ["FFFFFF"], "CharNames": ["Example Char"], "IABordercolor": ["FFFFFF"], "TextColor": ["FFFFFF"] } },
+            "Hotkey Groups": {},
+            "Hotkeys": [{ "Example Name1": "1" }, { "Example Name2": "ctrl & 1" }],
+            "Thumbnail Positions": {},
+            "Thumbnail Settings": { "ThumbnailOpacity": 80, "ShowThumbnailsAlwaysOnTop": true },
+            "Thumbnail Visibility": {}
+        },
+        "Eve": {
+            "Client Possitions": {
+                "Pilot Alpha": { "IsMaximized": 1, "height": 1408, "width": 3456, "x": -8, "y": -8 }
+            },
+            "Client Settings": {
+                "AlwaysMaximize": 1,
+                "Dont_Minimize_Clients": ["Pilot Alpha", "Pilot Bravo", "Pilot Alpha"],
+                "MinimizeInactiveClients": 0,
+                "TrackClientPossitions": 1
+            },
+            "Custom Colors": {
+                "cColorActive": "1",
+                "cColors": { "Bordercolor": ["ff0000", "00FF00"], "CharNames": ["Pilot Alpha", "Pilot Bravo"], "IABordercolor": ["0x112233"], "TextColor": ["#abcdef", "nonsense"] }
+            },
+            "Hotkey Groups": {
+                "pvp": { "BackwardsHotkey": "2", "Characters": ["Pilot Alpha", "EVE - Pilot Bravo", "Pilot Charlie"], "ForwardsHotkey": "1" },
+                "empty": { "BackwardsHotkey": "", "Characters": [], "ForwardsHotkey": "" }
+            },
+            "Hotkeys": [
+                { "Pilot Alpha": "F1" },
+                { "Pilot Bravo": "^XButton1 & 1" },
+                { "Pilot Charlie": "Xbutton1 & 1" },
+                { "Pilot Delta": "ctrl & 1" },
+                { "Pilot Echo": "nosuchkey" }
+            ],
+            "Thumbnail Positions": {
+                " Frontier": { "height": 128, "width": 241, "x": 1193, "y": 51 },
+                "Pilot Alpha": { "height": 136, "width": 218, "x": 909, "y": 217 },
+                "Pilot Bravo": { "height": 132, "width": 218, "x": 701, "y": 36 }
+            },
+            "Thumbnail Settings": {
+                "Arrange_Gap": 0, "Arrange_Height": 0, "Arrange_PerRow": 4, "Arrange_Width": 0,
+                "ClientHighligtBorderthickness": 4, "ClientHighligtColor": "#E36A0D", "Cycle_ScreenOrder": 1,
+                "HideThumbnailsOnLostFocus": 0, "InactiveClientBorderColor": "#8A8A8A", "InactiveClientBorderthickness": 2,
+                "ShowAllColoredBorders": 0, "ShowClientHighlightBorder": 1, "ShowThumbnailTextOverlay": 1,
+                "ShowThumbnailsAlwaysOnTop": 1, "ThumbnailOpacity": 70, "ThumbnailTextColor": "#FAC57A",
+                "ThumbnailTextFont": "Gill Sans MT", "ThumbnailTextMargins": { "x": 15, "y": 5 }, "ThumbnailTextSize": 12
+            },
+            "Thumbnail Visibility": { "Pilot Charlie": 1 }
+        }
+    }
+}
