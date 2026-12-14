@@ -1,0 +1,15 @@
+bin/
+obj/
+artifacts/
+Releases/
+*.user
+.vs/
+.idea/
+.vscode/*
+!.vscode/settings.json
+.DS_Store
+Thumbs.db
+desktop.ini
+backlog/.locks/
+.tmp.drive*
+*.driveupload
