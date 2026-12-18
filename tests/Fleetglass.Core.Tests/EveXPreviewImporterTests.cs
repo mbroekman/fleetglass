@@ -91,4 +91,12 @@ public class EveXPreviewImporterTests(ITestOutputHelper output)
             output.WriteLine($"{name}: {p.Hotkeys.Count} hotkeys, {p.HotkeyGroups.Count} groups, {p.ThumbnailPositions.Count} positions");
         foreach (var w in r.Warnings) output.WriteLine("WARN " + w);
     }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{\"SchemaVersion\":1,\"Global\":{},\"Profiles\":{\"Default\":{}}}")]
+    public void RejectsNonEveXPreviewJson(string json)
+    {
+        Assert.Throws<InvalidDataException>(() => EveXPreviewImporter.Import(json));
+    }
 }

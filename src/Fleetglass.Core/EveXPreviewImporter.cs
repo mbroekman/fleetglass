@@ -13,6 +13,11 @@ public static class EveXPreviewImporter
     public static Result Import(string json)
     {
         var root = JsonNode.Parse(json) as JsonObject ?? throw new InvalidDataException("Not an EVE-X-Preview settings file.");
+        var hasGlobal = root["global_Settings"] is JsonObject;
+        var hasProfiles = root["_Profiles"] is JsonObject;
+        if (!hasGlobal && !hasProfiles)
+            throw new InvalidDataException("Not an EVE-X-Preview settings file (missing 'global_Settings' and '_Profiles').");
+
         var warnings = new List<string>();
         var s = new FleetglassSettings { Profiles = new(StringComparer.OrdinalIgnoreCase) };
 
