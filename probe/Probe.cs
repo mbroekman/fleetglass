@@ -76,10 +76,14 @@ static class Probe
     static (Process, nint) Start(string n, List<string> log)
     {
         var p = Process.Start(new ProcessStartInfo("dotnet", [typeof(Probe).Assembly.Location, "window", n]) { RedirectStandardOutput = true })!;
-        var line = p.StandardOutput.ReadLine();
-        while (line is not null && !line.StartsWith("HWND")) line = p.StandardOutput.ReadLine();
-        p.OutputDataReceived += (_, e) => { if (e.Data is { } d) lock (log) log.Add(d); };
+        var hwnd = new TaskCompletionSource<nint>();
+        p.OutputDataReceived += (_, e) =>
+        {
+            if (e.Data is not { } d) return;
+            if (d.StartsWith("HWND")) hwnd.TrySetResult(nint.Parse(d.Split(' ')[1]));
+            else lock (log) log.Add(d);
+        };
         p.BeginOutputReadLine();
-        return (p, nint.Parse(line!.Split(' ')[1]));
+        return (p, hwnd.Task.WaitAsync(TimeSpan.FromSeconds(30)).GetAwaiter().GetResult());
     }
 }
