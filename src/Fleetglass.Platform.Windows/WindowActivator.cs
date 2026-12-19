@@ -11,16 +11,10 @@ public static class WindowActivator
         }
         if (!(Native.SetForegroundWindow(hWnd) && Native.GetForegroundWindow() == hWnd))
         {
-            // Windows only lets the process that received the last input take the foreground;
-            // a synthetic Alt tap lifts that lock (same trick AutoHotkey uses).
-            const ushort VK_MENU = 0x12;
-            const uint KEYUP = 0x2;
-            var inputs = new[]
-            {
-                new Native.INPUT { type = 1, ki = new Native.KEYBDINPUT { wVk = VK_MENU } },
-                new Native.INPUT { type = 1, ki = new Native.KEYBDINPUT { wVk = VK_MENU, dwFlags = KEYUP } },
-            };
-            Native.SendInput(2, inputs, System.Runtime.InteropServices.Marshal.SizeOf<Native.INPUT>());
+            // Windows only lets the process that sent the last input take the foreground. An all-zero mouse input (no
+            // movement, no buttons) counts. Never send a key here: the EVE clients receive it, and a client that thinks Alt
+            // is held can draw a selection box instead of rotating the camera (TASK-12).
+            Native.SendInput(1, new Native.INPUT[1], System.Runtime.InteropServices.Marshal.SizeOf<Native.INPUT>());
             Native.SetForegroundWindow(hWnd);
         }
         // Clients set to always maximize can come back restored under load; fix that up.
